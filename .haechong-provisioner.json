@@ -1,0 +1,12 @@
+{
+  "policy_branch": "kmong-productization",
+  "policy_repo": "hibi89/hackathon-command-center-2026",
+  "policy_sha": "16ad57b9d99f57544f063e7efead04a34bc02234",
+  "product_implementation": "NOT_STARTED",
+  "product_verification": "UNASSESSED",
+  "project": "Arbitrum Robinhood Buildathon 2027",
+  "repository": "hibi89/Arbitrum-Robinhood-Buildathon-2027",
+  "request_id": "arbitrum-robinhood-buildathon-2027-20261216",
+  "schema_version": 1,
+  "visibility": "public"
+}
