@@ -57,7 +57,9 @@ try{
  // Equal user requests within each workload. No address, signature or raw transaction exported.
  // Timing includes reads, signing, polling and dev block cadence. Keep state checks outside the timer.
  const variants=[1,2,3,4,6,12].flatMap(size=>[0,4].flatMap(repeats=>[false,true].map(preflight=>({size,repeats,preflight}))))
- for(let rep=0;rep<(process.env.PROBE_MODE==='recovery'?0:5);rep++){
+ const mode=process.env.PROBE_MODE || 'matrix'
+ assert.ok(['matrix','recovery','ack'].includes(mode))
+ for(let rep=0;rep<(mode==='matrix'?5:0);rep++){
   const cycle=variants.map((_,i)=>variants[(i+rep*7)%variants.length])
   if(rep%2)cycle.reverse()
   for(const v of cycle){
@@ -89,7 +91,11 @@ try{
   console.log('Finished cycle',rep+1)
   writeFileSync(new URL('result.json',import.meta.url),JSON.stringify(results))
  }
- if(process.env.PROBE_MODE!=='recovery')assert.equal(results.matrix.length,120)
+ if(mode==='matrix')assert.equal(results.matrix.length,120)
+ else if(mode==='ack'){
+  const {ackProbe}=await import('./ack.mjs')
+  results.ack=await ackProbe({contract,rpc,check,id})
+ }
  else{
   results.recovery=[]
   // Equal cohorts of 12 independent records, never split dependent orders.
@@ -134,7 +140,7 @@ try{
   assert.equal(results.recovery.length,40)
  }
  const text=JSON.stringify(results,null,2)
- console.log('Validated workloads:',results.recovery?.length??results.matrix.length)
+ console.log('Validated workloads:',results.ack?.length??results.recovery?.length??results.matrix.length)
  writeFileSync(new URL('result.json',import.meta.url),text)
  if(process.env.GITHUB_STEP_SUMMARY)appendFileSync(process.env.GITHUB_STEP_SUMMARY,'Five verified receipt sequences on chain 412346 after one warm-up. Every duplicate reverted and every mixed batch rolled back. No live chain or L1.\n')
 }catch(e){

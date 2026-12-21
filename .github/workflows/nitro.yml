@@ -23,7 +23,7 @@ jobs:
         working-directory: probe
       - run: node probe/check.mjs
         env:
-          PROBE_MODE: recovery
+          PROBE_MODE: ack
       - if: always()
         uses: actions/upload-artifact@v4
         with:
