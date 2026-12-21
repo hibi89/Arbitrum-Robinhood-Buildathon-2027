@@ -52,8 +52,46 @@ try{
   if(i>0)results.runs.push({first,duplicate,batch,atomicRollback:true})
  }
  results.client=await rpc.send('web3_clientVersion',[])
+ results.matrix=[]
+ results.machine={platform:process.platform,arch:process.arch,node:process.version}
+ // Equal user requests within each workload. No address, signature or raw transaction exported.
+ // Timing includes reads, signing, polling and dev block cadence. Keep state checks outside the timer.
+ const variants=[1,2,3,4,6,12].flatMap(size=>[0,4].flatMap(repeats=>[false,true].map(preflight=>({size,repeats,preflight}))))
+ for(let rep=0;rep<5;rep++){
+  const cycle=variants.map((_,i)=>variants[(i+rep*7)%variants.length])
+  if(rep%2)cycle.reverse()
+  for(const v of cycle){
+   const {size,repeats,preflight}=v
+   const ids=Array.from({length:12},(_,i)=>id('run-'+rep+'-'+results.matrix.length+'-'+i))
+   const workload=[...ids,...ids.slice(0,repeats)]
+   const start=performance.now()
+   let gas=0,tx=0,skipped=0,failed=0,reads=0
+   for(let i=0;i<workload.length;i+=size){
+    const batch=workload.slice(i,i+size)
+    let sent=batch
+    if(preflight){
+     reads+=batch.length
+     const already=await Promise.all(batch.map(k=>contract.used(k)))
+     sent=batch.filter((_,j)=>!already[j])
+     skipped+=batch.length-sent.length
+    }
+    if(!sent.length)continue
+    const receipt=await check(sent,i<12,()=>contract.many(sent,{gasLimit:25000000}))
+    tx++;gas+=receipt.gas
+    if(!receipt.success)failed+=sent.length
+   }
+   const ms=+(performance.now()-start).toFixed(2)
+   assert.equal(skipped,preflight?repeats:0)
+   assert.equal(failed+skipped,repeats)
+   assert.ok((await Promise.all(ids.map(k=>contract.used(k)))).every(Boolean))
+   results.matrix.push({...v,rep,tx,reads,gas,ms,failed,skipped,unique:12})
+  }
+  console.log('Finished cycle',rep+1)
+  writeFileSync(new URL('result.json',import.meta.url),JSON.stringify(results))
+ }
+ assert.equal(results.matrix.length,120)
  const text=JSON.stringify(results,null,2)
- console.log(text)
+ console.log('Validated all 120 workloads (24 variants, five cycles).')
  writeFileSync(new URL('result.json',import.meta.url),text)
  if(process.env.GITHUB_STEP_SUMMARY)appendFileSync(process.env.GITHUB_STEP_SUMMARY,'Five verified receipt sequences on chain 412346 after one warm-up. Every duplicate reverted and every mixed batch rolled back. No live chain or L1.\n')
 }catch(e){
