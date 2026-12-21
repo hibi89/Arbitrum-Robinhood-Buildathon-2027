@@ -57,7 +57,7 @@ try{
  // Equal user requests within each workload. No address, signature or raw transaction exported.
  // Timing includes reads, signing, polling and dev block cadence. Keep state checks outside the timer.
  const variants=[1,2,3,4,6,12].flatMap(size=>[0,4].flatMap(repeats=>[false,true].map(preflight=>({size,repeats,preflight}))))
- for(let rep=0;rep<5;rep++){
+ for(let rep=0;rep<(process.env.PROBE_MODE==='recovery'?0:5);rep++){
   const cycle=variants.map((_,i)=>variants[(i+rep*7)%variants.length])
   if(rep%2)cycle.reverse()
   for(const v of cycle){
@@ -89,9 +89,52 @@ try{
   console.log('Finished cycle',rep+1)
   writeFileSync(new URL('result.json',import.meta.url),JSON.stringify(results))
  }
- assert.equal(results.matrix.length,120)
+ if(process.env.PROBE_MODE!=='recovery')assert.equal(results.matrix.length,120)
+ else{
+  results.recovery=[]
+  // Equal cohorts of 12 independent records, never split dependent orders.
+  // Place one or three previously accepted IDs in mixed batches.
+  for(let rep=0;rep<5;rep++)for(const stale of [false,true])for(const clashes of [1,3]){
+   for(const split of [(rep%2)===0,(rep%2)===1]){
+    const ids=Array.from({length:12},(_,j)=>id('recovery-'+results.recovery.length+'-'+j))
+    const prior=[0,4,9].slice(0,clashes).map(j=>ids[(j+rep)%12])
+    const seen=async list=>Promise.all(list.map(k=>contract.used(k)))
+    const batch=a=>contract.many(a,{gasLimit:25000000})
+    const before=stale?await seen(ids):null
+    await check(prior,true,()=>batch(prior))
+    const start=performance.now()
+    const known=before??await seen(ids)
+    const todo=ids.filter((_,i)=>!known[i])
+    let attempts=0,reverted=0,gas=0,applied=0,refetched=0
+    async function submit(list){
+     const expected=!list.some(k=>prior.includes(k))
+     const tx=await check(list,expected,()=>batch(list))
+     gas+=tx.gas;attempts++
+     if(tx.success){applied+=list.length;return}
+     reverted++
+     if(split&&list.length>1){
+      const mid=Math.floor(list.length/2)
+      await submit(list.slice(0,mid));await submit(list.slice(mid))
+     }else{
+      const already=await seen(list)
+      refetched+=list.length
+      const missing=list.filter((_,i)=>!already[i])
+      assert.ok(missing.length<list.length)
+      if(missing.length)await submit(missing)
+     }
+    }
+    await submit(todo)
+    const ms=+(performance.now()-start).toFixed(2)
+    assert.equal(applied,12-clashes)
+    assert.equal((await seen(ids)).filter(Boolean).length,12)
+    assert.equal(reverted>0,stale)
+    results.recovery.push({rep,stale,clashes,split,attempts,reverted,gas,ms,refetched,applied})
+   }
+  }
+  assert.equal(results.recovery.length,40)
+ }
  const text=JSON.stringify(results,null,2)
- console.log('Validated all 120 workloads (24 variants, five cycles).')
+ console.log('Validated workloads:',results.recovery?.length??results.matrix.length)
  writeFileSync(new URL('result.json',import.meta.url),text)
  if(process.env.GITHUB_STEP_SUMMARY)appendFileSync(process.env.GITHUB_STEP_SUMMARY,'Five verified receipt sequences on chain 412346 after one warm-up. Every duplicate reverted and every mixed batch rolled back. No live chain or L1.\n')
 }catch(e){

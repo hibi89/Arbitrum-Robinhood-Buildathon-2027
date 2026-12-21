@@ -22,6 +22,8 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
         working-directory: probe
       - run: node probe/check.mjs
+        env:
+          PROBE_MODE: recovery
       - if: always()
         uses: actions/upload-artifact@v4
         with:
