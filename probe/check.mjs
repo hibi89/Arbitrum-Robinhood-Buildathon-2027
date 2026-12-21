@@ -41,8 +41,8 @@ try{
  }
  for(let i=0;i<6;i++){
   const ids=Array.from({length:4},(_,j)=>id('demo-'+i+'-'+j))
-  const mark=a=>contract.mark(a,{gasLimit:800000})
-  const many=a=>contract.many(a,{gasLimit:1400000})
+  const mark=a=>contract.mark(a,{gasLimit:25000000})
+  const many=a=>contract.many(a,{gasLimit:25000000})
   const first=await check([ids[0]],true,()=>mark(ids[0]))
   const duplicate=await check([ids[0]],false,()=>mark(ids[0]))
   await check([ids[1],ids[0]],false,()=>many([ids[1],ids[0]]))
@@ -61,3 +61,4 @@ try{
  console.error(e.shortMessage||String(e.message).slice(0,190))
  process.exitCode=1
 }finally{rpc?.destroy();if(started)docker('rm','-f',name)}
+
