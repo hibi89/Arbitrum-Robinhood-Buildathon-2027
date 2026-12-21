@@ -1,0 +1,30 @@
+name: Synthetic order checks
+on:
+  push:
+    branches: [lab/nitro-order-tests]
+    paths: ['probe/**', '.github/workflows/nitro.yml']
+permissions:
+  contents: read
+concurrency:
+  group: nitro-test-only
+  cancel-in-progress: true
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: probe
+      - run: node probe/check.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-nitro
+          path: probe/result.json
+          retention-days: 3

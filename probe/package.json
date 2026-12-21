@@ -1,0 +1,1 @@
+{"name":"synthetic-order-probe","private":true,"dependencies":{"solc":"0.8.30","ethers":"6.15.0"}}
