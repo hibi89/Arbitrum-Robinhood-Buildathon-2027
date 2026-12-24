@@ -1,5 +1,17 @@
-# REQUIREMENTS — Arbitrum-Robinhood-Buildathon-2027
+# 배분 변경과 재승인 추적 · 인수 조건
 
-Product-specific requirements, SWUs and acceptance conditions: UNASSESSED.
-This is a placeholder, NOT authorization to reduce or invent product scope.
-Before implementation import the approved blueprint and assign REQ IDs, module contracts, dependencies and allowed paths.
+<a id="orbit-scope"></a>
+
+[설계도 v0.2](docs/BLUEPRINT.md) · [합성 주문](docs/case-100.json)
+
+기존 배분 비교 화면에서 실행 흐름(P03), 승인 검토(P05), 감사 이력(P07)을 연결한다. 승인과 실행 자격은 Order Gate에서만 판정한다. 아래는 추가 범위의 기대 결과다. 구현 및 시험 상태는 NOT_RUN이며 전체 제품 요구사항은 기존 설계도를 함께 따른다.
+
+| ID | 요구사항 | 확인할 결과 |
+|---|---|---|
+| ARB-OBS-1 | 지급처별 변경 전후 차액을 표시한다. | 100만 원에서 총액 변동이 없어도 A 유지, B 24만 원 감소, C 24만 원 신규 배정을 확인할 수 있다. |
+| ARB-OBS-2 | 변경 사유와 승인 효력을 분리한다. | v2 제안 직후 v1 승인은 이력으로 남고 v2에 재사용할 수 없다. v2 재승인과 별도 검수 중 하나라도 빠지면 사용을 거부한다. |
+| ARB-OBS-3 | 보류와 처리의 선후를 바꿔 재생한다. | 보류가 먼저면 기존 판본 사용 0회, 처리가 먼저면 사용 1회와 사후 검토로 표시한다. 뒤늦은 변경을 취소 성공으로 표시하지 않는다. |
+| ARB-OBS-4 | 성공과 거부된 시도를 분리한다. | 같은 주문의 사용 성공은 최대 1회다. 중복 거부는 요청 측 근거와 연결하며 실패한 호출에 성공 이벤트를 만들지 않는다. 영수증 확인이 불충분하면 미확인으로 두고 자동 재전송하지 않는다. |
+| ARB-OBS-5 | 관제 계층과 실행 경계를 분리한다. | 관제를 끄거나 같은 기록을 재생해도 승인·검수·사용 횟수가 변하지 않는다. 모의 사용과 실제 지급을 구분한다. |
+
+각 시험에 구현 커밋, 입력 판본, 기대값, 관측값과 근거를 남긴다. 합성 재생과 외부 서비스 검증을 따로 기록한다.
