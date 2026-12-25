@@ -1,12 +1,22 @@
 # Arbitrum · 같은 총액, 달라진 지급 대상
 
+## 확정 구성 · 2026-12-25
+
+총액을 유지한 채 지급 대상을 변경한다. 변경 전 승인을 거부하고 새 배분에 재승인한 뒤 한 번만 실행한다.
+
+**검증 설계** — QE는 승인 순서, 응답 유실과 동시 재시도를 비교한다. ORBIT은 이력만 읽는다. 승인 유효성은 배분과 버전 일치로 결정하며 ML은 제외한다.
+
+**다음 검증** — 대회 기간에 작업한 변경분을 분리하고 지정 테스트넷에서 구버전 거부, 재승인, 중복 차단 영수증을 확인한다. 로컬 재생과 구별한다.
+
+[Design](docs/BLUEPRINT.md) · [Portfolio](https://github.com/hibi89/hackathon-command-center-2026/blob/main/projects/SOVIA.md) · [ML protocol](https://github.com/hibi89/IL-LABS-SOVIA/blob/main/docs/ML-ANALYSIS.md)
+
 Can a revised allocation invalidate an old approval even when the total is unchanged?
 
 **[현재 설계도 · Working design](docs/BLUEPRINT.md)** · [공통 시험 예제](docs/case-100.json)
 
 2026-12-24 · [배분 변경과 재승인 추적 · 검증 계획](REQUIREMENTS.md#orbit-scope)
 
-설계 단계. 첫 시연 후보와 전환 기준을 문서화했습니다. 최종 출품작은 실험 후 결정합니다.
+설계 단계. 첫 시연 후보와 전환 기준을 문서화했습니다. 구성은 확정했고 출품 전 검증은 남아 있습니다.
 
 ---
 
