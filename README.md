@@ -8,7 +8,7 @@
 
 **다음 검증** — 대회 기간에 작업한 변경분을 분리하고 지정 테스트넷에서 구버전 거부, 재승인, 중복 차단 영수증을 확인한다. 로컬 재생과 구별한다.
 
-[Design](docs/BLUEPRINT.md) · [Portfolio](https://github.com/hibi89/hackathon-command-center-2026/blob/main/projects/SOVIA.md) · [ML protocol](https://github.com/hibi89/IL-LABS-SOVIA/blob/main/docs/ML-ANALYSIS.md)
+[Design](docs/BLUEPRINT.md) · [Portfolio](https://github.com/hibi89/hackathon-command-center-2026/blob/main/projects/SOVIA.md) · [Engine scope](https://github.com/hibi89/IL-LABS-SOVIA/blob/main/docs/ENGINE-SCOPE.md)
 
 Can a revised allocation invalidate an old approval even when the total is unchanged?
 
