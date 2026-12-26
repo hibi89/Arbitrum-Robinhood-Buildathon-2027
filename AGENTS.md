@@ -1,5 +1,7 @@
 # AGENTS — Arbitrum-Robinhood-Buildathon-2027
 
+> 2026-12-26 · 자체 ML 분석 엔진과 IL LABS Quality Engine(QE)은 설계·구현·검수·발표 범위에서 제외한다. 일반 회귀 시험과 대회 필수 기술은 유지한다.
+
 Project: Arbitrum Robinhood Buildathon 2027. Independent work area for parallel implementation.
 Policy authority: hibi89/hackathon-command-center-2026 at exact SHA 16ad57b9d99f57544f063e7efead04a34bc02234.
 Central execution: https://github.com/hibi89/hackathon-command-center-2026/blob/16ad57b9d99f57544f063e7efead04a34bc02234/docs/strategy/OWNER_DEV_EXECUTION_CANONICAL_20261116.md (§0J)
